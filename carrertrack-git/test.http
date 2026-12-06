@@ -1,0 +1,13 @@
+
+### TEST AUTH ROUTE
+GET http://localhost:5000/api/auth/test
+
+### REGISTER USER
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Atharva",
+  "email": "atharva.test@example.com",
+  "password": "CareerTrack123"
+}
