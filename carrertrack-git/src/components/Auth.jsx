@@ -11,6 +11,10 @@ import {
   Target,
 } from "lucide-react";
 
+// API configuration
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
 export default function Auth({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState("");
@@ -45,7 +49,7 @@ export default function Auth({ onLogin }) {
       const endpoint = isLogin ? "login" : "register";
 
       const response = await fetch(
-        `http://localhost:5000/api/auth/${endpoint}`,
+        `${API_BASE_URL}/auth/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -69,17 +73,25 @@ export default function Auth({ onLogin }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Something went wrong.");
+        throw new Error(
+          data.message || "Something went wrong."
+        );
       }
 
       if (!data.user || !data.token) {
-        throw new Error("The server returned an incomplete response.");
+        throw new Error(
+          "The server returned an incomplete response."
+        );
       }
 
       onLogin(data);
     } catch (err) {
+      console.error("Authentication error:", err);
+
       setError(
-        err.message || "Unable to connect to the server."
+        err.message === "Failed to fetch"
+          ? "Unable to connect to the server. Please try again."
+          : err.message || "Unable to connect to the server."
       );
     } finally {
       setLoading(false);
@@ -126,13 +138,17 @@ export default function Auth({ onLogin }) {
             </p>
 
             <div className="auth-benefits">
+
               <div className="auth-benefit">
                 <span className="auth-benefit-icon">
                   <Target size={17} />
                 </span>
+
                 <div>
                   <strong>Stay organized</strong>
-                  <span>Keep every opportunity in one place.</span>
+                  <span>
+                    Keep every opportunity in one place.
+                  </span>
                 </div>
               </div>
 
@@ -140,9 +156,12 @@ export default function Auth({ onLogin }) {
                 <span className="auth-benefit-icon">
                   <BriefcaseBusiness size={17} />
                 </span>
+
                 <div>
                   <strong>Track your progress</strong>
-                  <span>Understand your placement journey.</span>
+                  <span>
+                    Understand your placement journey.
+                  </span>
                 </div>
               </div>
 
@@ -150,11 +169,15 @@ export default function Auth({ onLogin }) {
                 <span className="auth-benefit-icon">
                   <ShieldCheck size={17} />
                 </span>
+
                 <div>
                   <strong>Build with consistency</strong>
-                  <span>Turn small steps into real progress.</span>
+                  <span>
+                    Turn small steps into real progress.
+                  </span>
                 </div>
               </div>
+
             </div>
           </div>
 
@@ -171,6 +194,7 @@ export default function Auth({ onLogin }) {
               <span className="auth-brand-mark">
                 <BriefcaseBusiness size={18} />
               </span>
+
               careertrack<span className="brand-period">.</span>
             </div>
 
@@ -197,6 +221,7 @@ export default function Auth({ onLogin }) {
               {!isLogin && (
                 <label className="auth-field">
                   <span>Full name</span>
+
                   <input
                     type="text"
                     value={name}
@@ -210,8 +235,10 @@ export default function Auth({ onLogin }) {
 
               <label className="auth-field">
                 <span>Email address</span>
+
                 <div className="auth-input-wrap">
                   <Mail size={17} />
+
                   <input
                     type="email"
                     value={email}
@@ -225,6 +252,7 @@ export default function Auth({ onLogin }) {
 
               <label className="auth-field">
                 <span>Password</span>
+
                 <div className="auth-input-wrap">
                   <LockKeyhole size={17} />
 
@@ -235,7 +263,9 @@ export default function Auth({ onLogin }) {
                     placeholder="At least 8 characters"
                     minLength={8}
                     autoComplete={
-                      isLogin ? "current-password" : "new-password"
+                      isLogin
+                        ? "current-password"
+                        : "new-password"
                     }
                     required
                   />
@@ -247,7 +277,9 @@ export default function Auth({ onLogin }) {
                       setShowPassword((current) => !current)
                     }
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword
+                        ? "Hide password"
+                        : "Show password"
                     }
                   >
                     {showPassword
@@ -289,21 +321,30 @@ export default function Auth({ onLogin }) {
                   : "Already have an account?"}
               </span>
 
-              <button type="button" onClick={switchMode}>
+              <button
+                type="button"
+                onClick={switchMode}
+              >
                 {isLogin ? "Create account" : "Sign in"}
               </button>
             </div>
 
             <div className="auth-security">
               <ShieldCheck size={15} />
-              <span>Your account information is protected.</span>
+
+              <span>
+                Your account information is protected.
+              </span>
             </div>
 
           </div>
 
           <footer className="auth-bottom-footer">
             © {new Date().getFullYear()} CareerTrack
-            <span>Built for your next opportunity.</span>
+
+            <span>
+              Built for your next opportunity.
+            </span>
           </footer>
         </section>
 
